@@ -1,0 +1,3 @@
+backend/models/*.pt
+backend/models/*.pth
+Frontend/node_modules/
