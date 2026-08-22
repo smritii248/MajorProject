@@ -16,7 +16,7 @@ export default function HomeScreen({ goReport, setResult }) {
       formData.append("front", frontFile);
       formData.append("back", backFile);
 
-      const response = await fetch("http://localhost:8000/classify", {
+      const response = await fetch("http://127.0.0.1:8000/classify", {
         method: "POST",
         body: formData,
       });

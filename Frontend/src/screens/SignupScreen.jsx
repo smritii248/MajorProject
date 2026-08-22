@@ -9,7 +9,7 @@ export default function SignupScreen({ onSignup, goLogin }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!name || !email || !password || !confirmPassword) {
@@ -20,14 +20,25 @@ export default function SignupScreen({ onSignup, goLogin }) {
       setError("Password must be at least 6 characters");
       return;
     }
+    if (!/\d/.test(password)) {
+      setError("Password must contain at least one number");
+      return;
+    }
+    if (!/[^A-Za-z0-9]/.test(password)) {
+      setError("Password must contain at least one special character");
+      return;
+    }
     if (password !== confirmPassword) {
       setError("Passwords do not match");
       return;
     }
 
     setError("");
-    // Placeholder: replace with real signup API call once backend is ready
-    onSignup({ name, email });
+    try {
+      await onSignup(name, email, password);
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   return (

@@ -2,11 +2,13 @@ from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import shutil, os, uuid
 
-from inference.classify import predict as predict_usage
-from inference.classify_type import predict as predict_type
-from inference.color_extract import get_dominant_color
+from backend.inference.classify import predict as predict_usage
+from backend.inference.classify_type import predict as predict_type
+from backend.inference.color_extract import get_dominant_color
+from backend.authentication.router import router as auth_router
 
 app = FastAPI()
+app.include_router(auth_router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -8,13 +8,18 @@ import ReportScreen from "./screens/ReportScreen";
 import PlacesScreen from "./screens/PlacesScreen";
 import MarketScreen from "./screens/MarketScreen";
 import ProfileScreen from "./screens/ProfileScreen";
+import { useAuth } from "./auth/AuthContext";
 
 export default function App() {
-  const [user, setUser] = useState(null);
+  const { user, loading, login, signUp, logout } = useAuth();
   const [authScreen, setAuthScreen] = useState("login");
   const [tab, setTab] = useState("home");
   const [screen, setScreen] = useState("home");
   const [result, setResult] = useState(null);
+
+  if (loading) {
+    return <div className="min-h-screen bg-gray-200" />;
+  }
 
   if (!user) {
     return (
@@ -22,9 +27,9 @@ export default function App() {
         <div className="w-[375px] h-[760px] rounded-[40px] overflow-hidden flex flex-col shadow-2xl bg-[#FAF9F4]">
           <StatusBar />
           {authScreen === "login" ? (
-            <LoginScreen onLogin={(u) => setUser(u)} goSignup={() => setAuthScreen("signup")} />
+            <LoginScreen onLogin={login} goSignup={() => setAuthScreen("signup")} />
           ) : (
-            <SignupScreen onSignup={(u) => setUser(u)} goLogin={() => setAuthScreen("login")} />
+            <SignupScreen onSignup={signUp} goLogin={() => setAuthScreen("login")} />
           )}
         </div>
       </div>
@@ -52,7 +57,7 @@ export default function App() {
   } else if (tab === "market") {
     page = <MarketScreen />;
   } else if (tab === "profile") {
-    page = <ProfileScreen />;
+    page = <ProfileScreen user={user} onLogout={logout} />;
   } else {
     page = (
       <HomeScreen

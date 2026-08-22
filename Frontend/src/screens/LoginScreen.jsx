@@ -7,15 +7,18 @@ export default function LoginScreen({ onLogin, goSignup }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     if (!email || !password) {
       setError("Please enter both email and password");
       return;
     }
     setError("");
-    // Placeholder: replace with real auth call once backend is ready
-    onLogin({ email });
+    try {
+      await onLogin(email, password);
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   return (
