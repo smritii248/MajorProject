@@ -15,8 +15,7 @@ CLASS_NAMES = [
 model = timm.create_model("tf_efficientnetv2_m", pretrained=False)
 in_features = model.classifier.in_features
 model.classifier = nn.Linear(in_features, len(CLASS_NAMES))
-
-model.load_state_dict(torch.load("models/best_model_finetuned.pth", map_location=device))
+model.load_state_dict(torch.load("models/deep_fashion_model.pth", map_location=device))
 model.to(device)
 model.eval()
 
