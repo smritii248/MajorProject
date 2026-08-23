@@ -6,16 +6,24 @@ import shutil
 import os
 import uuid
 
+<<<<<<< HEAD
 from inference.classify import predict as predict_usage
 
 from inference.classify_type import predict as predict_type
 
 from inference.color_extract import get_dominant_color
+=======
+from backend.inference.classify import predict as predict_usage
+from backend.inference.classify_type import predict as predict_type
+from backend.inference.color_extract import get_dominant_color
+from backend.authentication.router import router as auth_router
+>>>>>>> origin/merged
 
 from inference.classify_stain import predict_stain
 
 
 app = FastAPI()
+app.include_router(auth_router)
 
 
 app.add_middleware(

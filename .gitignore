@@ -1,3 +1,30 @@
 backend/models/*.pt
 backend/models/*.pth
 Frontend/node_modules/
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Frontend
+Frontend/node_modules/
+Frontend/dist/
+
+# Model files
+models/*.pt
+models/*.pth
+
+# Runtime files
+uploads/
+*.log
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db

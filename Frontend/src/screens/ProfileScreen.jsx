@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { User, Mail, LogOut, Leaf, Droplets, Recycle, Shirt } from "lucide-react";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 export default function ProfileScreen({ user, onLogout }) {
   const [listings, setListings] = useState([]);
