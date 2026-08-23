@@ -53,7 +53,7 @@ export default function App() {
       />
     );
   } else if (screen === "places") {
-    page = <PlacesScreen goBack={() => setScreen("report")} />;
+    page = <PlacesScreen goBack={() => setScreen("report")} result={result} />;
   } else if (tab === "market") {
     page = <MarketScreen />;
   } else if (tab === "profile") {
