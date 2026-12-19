@@ -6,6 +6,7 @@ import uuid
 from pathlib import Path
 
 from authentication.router import router as auth_router
+from environmental_impact import calculate_impact
 
 app = FastAPI()
 
@@ -70,7 +71,8 @@ async def classify_garment(
             "color": color,
             "stain_level": stain_result["stain_level"],
             "stain_label": stain_result["stain_label"],
-            "stain_confidence": stain_result["stain_confidence"]
+            "stain_confidence": stain_result["stain_confidence"],
+            "environmental_impact": calculate_impact(type_result["prediction"])
         }
     finally:
         for path in (front_path, back_path):
