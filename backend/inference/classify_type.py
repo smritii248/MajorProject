@@ -1,3 +1,5 @@
+import os
+
 import torch
 import torch.nn as nn
 import timm
@@ -15,7 +17,9 @@ CLASS_NAMES = [
 model = timm.create_model("tf_efficientnetv2_m", pretrained=False)
 in_features = model.classifier.in_features
 model.classifier = nn.Linear(in_features, len(CLASS_NAMES))
-model.load_state_dict(torch.load("models/deep_fashion_model.pth", map_location=device))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "..", "models", "best_model_finetuned.pth")
+model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
 model.to(device)
 model.eval()
 

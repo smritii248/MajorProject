@@ -12,3 +12,5 @@ torchvision
 pillow
 timm
 numpy
+opencv-python-headless
+scikit-learn
