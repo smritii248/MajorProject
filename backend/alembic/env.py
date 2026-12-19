@@ -5,8 +5,9 @@ import sys
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-from backend.authentication.models import Base
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from authentication.models import Base
+import listing_models
 
 config = context.config
 database_url = os.getenv("DATABASE_URL")

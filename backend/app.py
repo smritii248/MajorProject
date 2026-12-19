@@ -1,16 +1,30 @@
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import os
 import shutil
 import uuid
+import hashlib
+from io import BytesIO
 from pathlib import Path
+from typing import Literal
 
+from PIL import Image
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from authentication.auth import get_current_user
+from authentication.database import get_db
+from authentication.models import User
 from authentication.router import router as auth_router
+from demo_database import get_demo_db
 from environmental_impact import calculate_impact
+from listing_models import Listing
+from listings import router as listings_router
 
 app = FastAPI()
 
 app.include_router(auth_router)
+app.include_router(listings_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -78,6 +92,73 @@ async def classify_garment(
         for path in (front_path, back_path):
             if path.exists():
                 os.remove(path)
+
+
+@app.post("/listings/upload")
+async def upload_listing(
+    front: UploadFile = File(...),
+    back: UploadFile = File(...),
+    name: str = Form("", max_length=120),
+    listing_type: Literal["Sell", "Donate", "Exchange"] = Form("Sell"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return await save_uploaded_listing(front, back, name, listing_type, db, user_id=current_user.id)
+
+
+@app.post("/demo/listings/upload")
+async def upload_demo_listing(
+    front: UploadFile = File(...),
+    back: UploadFile = File(...),
+    session_id: uuid.UUID = Form(...),
+    name: str = Form("", max_length=120),
+    listing_type: Literal["Sell", "Donate", "Exchange"] = Form("Sell"),
+    db: Session = Depends(get_demo_db),
+):
+    return await save_uploaded_listing(front, back, name, listing_type, db, demo_session_id=str(session_id))
+
+
+@app.post("/demo/session")
+def create_demo_listing_session():
+    return {"session_id": str(uuid.uuid4())}
+
+
+async def save_uploaded_listing(front, back, name, listing_type, db, user_id=None, demo_session_id=None):
+    image_data = await front.read()
+    await front.seek(0)
+    digest = hashlib.sha256(image_data).hexdigest()
+
+    def existing_listing():
+        return db.query(Listing).filter(
+            Listing.user_id == user_id, Listing.demo_session_id == demo_session_id, Listing.image_digest == digest
+        ).first()
+
+    existing = existing_listing()
+    if existing:
+        return {**existing.classification, "listing_id": existing.id, "already_saved": True}
+
+    # Reuse the existing classifier and its environmental calculation.
+    result = await classify_garment(front, back)
+    with Image.open(BytesIO(image_data)) as image:
+        media_type = Image.MIME.get(image.format, "application/octet-stream")
+    category = result["garment_type"]
+    display_name = name.strip() or category.replace("_", " ").title()
+    item = Listing(
+        user_id=user_id, demo_session_id=demo_session_id, name=display_name, garment_type=category,
+        listing_type=listing_type, status="active", image_digest=digest,
+        image_data=image_data, image_media_type=media_type, classification=result,
+    )
+    db.add(item)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        existing = existing_listing()
+        if existing is None:
+            raise
+        return {**existing.classification, "listing_id": existing.id, "already_saved": True}
+    db.refresh(item)
+    return {**result, "listing_id": item.id, "already_saved": False}
 
 
 @app.get("/")
