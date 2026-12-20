@@ -1,6 +1,6 @@
 import { ArrowLeft, Share2 } from "lucide-react";
-import Tag from "../components/Tag";
 import StatCard from "../components/StatCard";
+import { suggestAction } from "../utils/suggestedAction";
 
 const TYPE_DISPLAY_NAMES = {
   long_sleeve_dress: "Long-sleeve Dress",
@@ -136,17 +136,36 @@ export default function ReportScreen({ goBack, goPlaces, result }) {
         </p>
       )}
 
-      <div className="flex gap-3 pb-2">
-        <button onClick={goPlaces} className="flex-1 rounded-2xl py-3 font-extrabold text-sm bg-green-600 text-white">
-          {config.primaryAction}
-        </button>
-        {config.secondaryAction && (
-          <button onClick={goPlaces} className="flex-1 rounded-2xl py-3 font-extrabold text-sm border border-gray-200">
-            {config.secondaryAction}
-          </button>
+      <SuggestedAction impact={impact} goPlaces={goPlaces} />
+    </div>
+  );
+}
+
+function SuggestedAction({ impact, goPlaces }) {
+  const suggestion = suggestAction(impact);
+  const benefits = [
+    [impact?.co2_saved_kg, "kg CO₂e"],
+    [impact?.water_saved_l, "L water"],
+    [impact?.waste_diverted_kg, "kg textile kept in use"],
+  ].filter(([value]) => typeof value === "number" && Number.isFinite(value));
+  return (
+    <section className="rounded-2xl border border-gray-200 px-4 py-3 mb-6">
+      <div className="rounded-xl bg-green-50 px-3 py-2 mb-3">
+        <div className="text-sm font-bold text-green-800">Suggested Action: {suggestion.action}</div>
+        <p className="text-xs text-green-700">{suggestion.explanation}</p>
+        {benefits.length > 0 && (
+          <p className="text-xs text-green-700 mt-1">Potential if reused · {benefits.map(([value, unit]) => `${value} ${unit}`).join(" · ")}</p>
         )}
       </div>
-    </div>
+      <div className="flex gap-2">
+        {["Sell", "Donate", "Recycle"].map((action) => (
+          <button key={action} type="button" onClick={() => goPlaces(action)}
+            className={`flex-1 rounded-xl py-2 text-xs font-bold border ${suggestion.action === action ? "bg-green-600 text-white border-green-600" : "border-gray-200"}`}>
+            {action}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Upload, Package, Bell, Leaf } from "lucide-react";
+import { Camera, Upload, Bell, Leaf } from "lucide-react";
 import StatCard from "../components/StatCard";
 import CameraCapture from "../components/CameraCapture";
 import { fetchImpact, uploadListing } from "../utils/listingApi";
@@ -110,11 +110,7 @@ export default function HomeScreen({ user, goReport, setResult }) {
         <Upload size={16} /> Upload from gallery
       </button>
 
-      <button className="w-full flex items-center justify-center gap-2 rounded-2xl border border-gray-200 py-3 mb-6 font-bold text-sm">
-        <Package size={16} /> Batch import
-      </button>
-
-      <div className="font-extrabold text-sm mb-2.5">Your impact so far · Potential</div>
+      <div className="font-extrabold text-sm mt-6 mb-2.5">Your impact so far · Potential</div>
       <div className="grid grid-cols-3 gap-2.5 mb-4">
         <StatCard value={totals ? `${totals.potential_co2_kg}kg` : "—"} label="Potential CO₂e" color="green" />
         <StatCard value={totals ? `${totals.potential_water_l}L` : "—"} label="Potential water" color="blue" />

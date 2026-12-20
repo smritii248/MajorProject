@@ -41,13 +41,13 @@ function RecenterMap({ lat, lng }) {
   return null;
 }
 
-export default function PlacesScreen({ goBack, result }) {
+export default function PlacesScreen({ goBack, result, chosenAction }) {
   const [userPos, setUserPos] = useState(null);
   const [places, setPlaces] = useState([]);
   const [recommendedAction, setRecommendedAction] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [activeFilter, setActiveFilter] = useState("All");
+  const [activeFilter, setActiveFilter] = useState(chosenAction || "All");
 
   // 1. Get the user's location
   useEffect(() => {
@@ -72,7 +72,9 @@ export default function PlacesScreen({ goBack, result }) {
     let cancelled = false;
     setLoading(true);
 
-    const request = result?.prediction
+    const request = chosenAction
+      ? fetchNearbyPlaces(userPos.lat, userPos.lng, 5)
+      : result?.prediction
       ? fetchRoutingForGarment(result.prediction, userPos.lat, userPos.lng, 5).then((res) => {
           if (!cancelled) setRecommendedAction(res.recommendedAction);
           return res.places;
@@ -93,7 +95,7 @@ export default function PlacesScreen({ goBack, result }) {
     return () => {
       cancelled = true;
     };
-  }, [userPos, result]);
+  }, [userPos, result, chosenAction]);
 
   // 3. Sort by Haversine distance from the user, nearest first
   const sortedPlaces = useMemo(() => {

@@ -17,6 +17,7 @@ export default function App() {
   const [tab, setTab] = useState("home");
   const [screen, setScreen] = useState("home");
   const [result, setResult] = useState(null);
+  const [chosenAction, setChosenAction] = useState(null);
 
   if (loading) {
     return <div className="min-h-screen bg-gray-200" />;
@@ -51,11 +52,11 @@ export default function App() {
       <ReportScreen
         result={result}
         goBack={() => setScreen("home")}
-        goPlaces={() => setScreen("places")}
+        goPlaces={(action) => { setChosenAction(action); setScreen("places"); }}
       />
     );
   } else if (screen === "places") {
-    page = <PlacesScreen goBack={() => setScreen("report")} result={result} />;
+    page = <PlacesScreen goBack={() => setScreen("report")} result={result} chosenAction={chosenAction} />;
   } else if (tab === "market") {
     page = <MarketScreen />;
   } else if (tab === "listings") {
