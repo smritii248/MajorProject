@@ -87,6 +87,9 @@ export default function ReportScreen({ goBack, goPlaces, result }) {
   const displayStain = STAIN_DISPLAY_NAMES[result.stain_level] || result.stain_label;
   const confLabel = confidenceLabel(result.confidence);
   const typeConfLabel = confidenceLabel(result.type_confidence);
+  const impact = result.environmental_impact;
+  const impactValue = (value, unit) =>
+    typeof value === "number" && Number.isFinite(value) ? `${value}${unit}` : "—";
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5">
@@ -121,12 +124,17 @@ export default function ReportScreen({ goBack, goPlaces, result }) {
         {displayStain && <Row label="Stain Condition" value={displayStain} />}
       </div>
 
-      <div className="text-xs font-extrabold text-gray-500 mb-2">ENVIRONMENTAL IMPACT</div>
+      <div className="text-xs font-extrabold text-gray-500 mb-2">POTENTIAL ENVIRONMENTAL IMPACT</div>
       <div className="grid grid-cols-3 gap-2.5 mb-6">
-        <StatCard value="2.1kg" label="CO2 saved" color="green" />
-        <StatCard value="180L" label="Water saved" color="blue" />
-        <StatCard value="0.4kg" label="Waste diverted" color="purple" />
+        <StatCard value={impactValue(impact?.co2_saved_kg, "kg")} label="CO₂e saved" color="green" />
+        <StatCard value={impactValue(impact?.water_saved_l, "L")} label="Water saved" color="blue" />
+        <StatCard value={impactValue(impact?.waste_diverted_kg, "kg")} label="Waste diverted" color="purple" />
       </div>
+      {impact?.scenario === "cotton_reference_if_reused" && (
+        <p className="text-xs text-gray-500 -mt-4 mb-6">
+          Cotton reference estimate if reused. Water is blue water consumption. CO₂e and water assume {Math.round(impact.displacement_rate * 100)}% new-production displacement. Waste is the estimated garment mass kept in use. Actual benefits may differ.
+        </p>
+      )}
 
       <div className="flex gap-3 pb-2">
         <button onClick={goPlaces} className="flex-1 rounded-2xl py-3 font-extrabold text-sm bg-green-600 text-white">

@@ -22,6 +22,7 @@ models/*.pth
 
 # Runtime files
 uploads/
+backend/ecothread_demo.sqlite3*
 *.log
 
 # Editor / OS

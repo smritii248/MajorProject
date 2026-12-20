@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Leaf, Mail, Lock, Eye, EyeOff } from "lucide-react";
 
+const DEMO_AUTH_ENABLED =
+  import.meta.env.DEV && import.meta.env.VITE_DEMO_AUTH === "true";
+
 export default function LoginScreen({ onLogin, goSignup }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,6 +36,11 @@ export default function LoginScreen({ onLogin, goSignup }) {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        {DEMO_AUTH_ENABLED && (
+          <div className="text-xs text-green-700 text-center">
+            Demo mode: enter any email and password.
+          </div>
+        )}
         {/* Email field */}
         <div className="flex items-center gap-2 rounded-2xl border border-gray-200 px-4 py-3">
           <Mail size={16} className="text-gray-400 shrink-0" />

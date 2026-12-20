@@ -32,3 +32,17 @@ npm run dev
 
 Open the printed `http://localhost:5173/` link.
 
+## Local demo login
+
+To enter the app without a registered account during local development, set
+`VITE_DEMO_AUTH=true` in `Frontend/.env.local`:
+
+```env
+VITE_DEMO_AUTH=true
+```
+
+Restart Vite after changing the setting. Demo login accepts any validly formatted
+email and non-empty password and does not call the authentication API. It is
+disabled in production builds; backend authentication remains enabled, and
+features that use other backend endpoints still need the backend running.
+

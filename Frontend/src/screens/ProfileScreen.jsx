@@ -1,40 +1,24 @@
 import { useEffect, useState } from "react";
-import { User, Mail, LogOut, Leaf, Droplets, Recycle, Shirt } from "lucide-react";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+import { User, Mail, LogOut, Leaf, Droplets, Recycle } from "lucide-react";
+import { fetchImpact } from "../utils/listingApi";
 
 export default function ProfileScreen({ user, onLogout }) {
-  const [listings, setListings] = useState([]);
-  const [loadingListings, setLoadingListings] = useState(true);
-
-  const stats = {
-    co2SavedKg: 4.2,
-    waterSavedL: 310,
-    itemsReused: 3,
-  };
+  const [stats, setStats] = useState(null);
+  const [impactError, setImpactError] = useState("");
 
   useEffect(() => {
-    if (!user?.id) return;
-    fetch(`${API_BASE}/my-listings?user_id=${user.id}`)
-      .then((res) => res.json())
-      .then((data) => setListings(data))
-      .catch(() => setListings([]))
-      .finally(() => setLoadingListings(false));
+    if (!user) return;
+    let cancelled = false;
+    fetchImpact(user)
+      .then((data) => {
+        if (!cancelled) {
+          setStats(data);
+          setImpactError("");
+        }
+      })
+      .catch((error) => { if (!cancelled) setImpactError(error.message); });
+    return () => { cancelled = true; };
   }, [user]);
-
-  async function handleMarkSold(listingId) {
-    try {
-      await fetch(`${API_BASE}/listings/${listingId}/mark-sold`, { method: "PATCH" });
-      setListings((prev) =>
-        prev.map((l) => (l.id === listingId ? { ...l, status: "sold" } : l))
-      );
-    } catch (err) {
-      console.error("Failed to mark as sold", err);
-    }
-  }
-
-  const activeListings = listings.filter((l) => l.status === "active");
-  const soldListings = listings.filter((l) => l.status === "sold");
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5">
@@ -49,39 +33,14 @@ export default function ProfileScreen({ user, onLogout }) {
         </div>
       </div>
 
-      <div className="text-xs font-extrabold text-gray-500 mb-2">YOUR IMPACT SO FAR</div>
+      <div className="text-xs font-extrabold text-gray-500 mb-2">YOUR IMPACT SO FAR · POTENTIAL</div>
       <div className="grid grid-cols-3 gap-2.5 mb-6">
-        <StatBlock icon={<Leaf size={16} className="text-green-600" />} value={`${stats.co2SavedKg}kg`} label="CO2 saved" />
-        <StatBlock icon={<Droplets size={16} className="text-blue-600" />} value={`${stats.waterSavedL}L`} label="Water saved" />
-        <StatBlock icon={<Recycle size={16} className="text-purple-600" />} value={stats.itemsReused} label="Items reused" />
+        <StatBlock icon={<Leaf size={16} className="text-green-600" />} value={stats ? `${stats.potential_co2_kg}kg` : "—"} label="Potential CO₂e" />
+        <StatBlock icon={<Droplets size={16} className="text-blue-600" />} value={stats ? `${stats.potential_water_l}L` : "—"} label="Potential water" />
+        <StatBlock icon={<Recycle size={16} className="text-purple-600" />} value={stats ? stats.potential_reuse_items : "—"} label="Potential reuse items" />
       </div>
-
-      {/* My Listings */}
-      <div className="text-xs font-extrabold text-gray-500 mb-2">MY LISTINGS</div>
-      {loadingListings ? (
-        <div className="text-xs text-gray-400 mb-6">Loading your listings...</div>
-      ) : listings.length === 0 ? (
-        <div className="text-xs text-gray-400 mb-6">You haven't listed any items yet.</div>
-      ) : (
-        <>
-          {activeListings.length > 0 && (
-            <div className="mb-3">
-              <div className="text-[10px] font-bold text-gray-400 mb-1.5">FOR SALE</div>
-              {activeListings.map((item) => (
-                <ListingRow key={item.id} item={item} onMarkSold={() => handleMarkSold(item.id)} />
-              ))}
-            </div>
-          )}
-          {soldListings.length > 0 && (
-            <div className="mb-6">
-              <div className="text-[10px] font-bold text-gray-400 mb-1.5">SOLD</div>
-              {soldListings.map((item) => (
-                <ListingRow key={item.id} item={item} sold />
-              ))}
-            </div>
-          )}
-        </>
-      )}
+      <p className="text-xs text-gray-500 -mt-4 mb-6">Estimates assume reuse. Uploading an item does not confirm reuse.</p>
+      {impactError && <p className="text-xs text-red-600 mb-2">{impactError}</p>}
 
       <div className="text-xs font-extrabold text-gray-500 mb-2">ACCOUNT</div>
       <div className="rounded-2xl border border-gray-200 mb-6 divide-y divide-gray-200">
@@ -96,33 +55,6 @@ export default function ProfileScreen({ user, onLogout }) {
         <LogOut size={16} />
         Log out
       </button>
-    </div>
-  );
-}
-
-function ListingRow({ item, onMarkSold, sold }) {
-  return (
-    <div className={`flex items-center justify-between rounded-2xl border px-3 py-2.5 mb-2 ${sold ? "border-gray-100 bg-gray-50 opacity-60" : "border-gray-200"}`}>
-      <div className="flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
-          <Shirt size={16} className="text-green-600" />
-        </div>
-        <div>
-          <div className="text-xs font-bold capitalize">{item.garment_type} · {item.fabric_type}</div>
-          <div className="text-[10px] text-gray-500">
-            {item.action === "Donate" ? "Free · Donate" : `Rs. ${item.price}`}
-          </div>
-        </div>
-      </div>
-      {!sold && onMarkSold && (
-        <button
-          onClick={onMarkSold}
-          className="text-[10px] font-bold text-green-600 border border-green-200 rounded-full px-2.5 py-1"
-        >
-          Mark as sold
-        </button>
-      )}
-      {sold && <span className="text-[10px] font-bold text-gray-400">Sold</span>}
     </div>
   );
 }

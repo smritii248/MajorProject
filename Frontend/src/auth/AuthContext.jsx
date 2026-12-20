@@ -1,11 +1,23 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { fetchApi } from "../utils/apiBase";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+const DEMO_AUTH_ENABLED =
+  import.meta.env.DEV && import.meta.env.VITE_DEMO_AUTH === "true";
 const TOKEN_KEY = "ecothread_access_token";
+const DEMO_EMAIL_KEY = "ecothread_demo_email";
 const AuthContext = createContext(null);
 
+function createDemoUser(email, name) {
+  const normalizedEmail = email.trim();
+  return {
+    id: 0,
+    name: name?.trim() || normalizedEmail.split("@")[0] || "Demo user",
+    email: normalizedEmail,
+  };
+}
+
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetchApi(path, {
     headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     ...options,
   });
@@ -20,12 +32,18 @@ async function request(path, options = {}) {
 }
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY));
-  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(() =>
+    DEMO_AUTH_ENABLED ? null : sessionStorage.getItem(TOKEN_KEY)
+  );
+  const [user, setUser] = useState(() => {
+    if (!DEMO_AUTH_ENABLED) return null;
+    const email = sessionStorage.getItem(DEMO_EMAIL_KEY);
+    return email ? createDemoUser(email) : null;
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!token) {
+    if (DEMO_AUTH_ENABLED || !token) {
       setLoading(false);
       return;
     }
@@ -41,6 +59,15 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   async function login(email, password) {
+    if (DEMO_AUTH_ENABLED) {
+      const demoUser = createDemoUser(email);
+      sessionStorage.setItem(DEMO_EMAIL_KEY, demoUser.email);
+      sessionStorage.removeItem(TOKEN_KEY);
+      setToken(null);
+      setUser(demoUser);
+      return;
+    }
+
     const data = await request("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
@@ -51,6 +78,15 @@ export function AuthProvider({ children }) {
   }
 
   async function signUp(name, email, password) {
+    if (DEMO_AUTH_ENABLED) {
+      const demoUser = createDemoUser(email, name);
+      sessionStorage.setItem(DEMO_EMAIL_KEY, demoUser.email);
+      sessionStorage.removeItem(TOKEN_KEY);
+      setToken(null);
+      setUser(demoUser);
+      return;
+    }
+
     await request("/auth/register", {
       method: "POST",
       body: JSON.stringify({ name, email, password }),
@@ -60,6 +96,7 @@ export function AuthProvider({ children }) {
 
   function logout() {
     sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(DEMO_EMAIL_KEY);
     setToken(null);
     setUser(null);
   }

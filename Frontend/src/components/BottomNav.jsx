@@ -1,8 +1,8 @@
-import { Home, ScanLine, ShoppingBag, User } from "lucide-react";
+import { Home, List, ShoppingBag, User } from "lucide-react";
 
 const TABS = [
   { key: "home", label: "Home", icon: Home },
-  { key: "scan", label: "Scan", icon: ScanLine },
+  { key: "listings", label: "My Listings", icon: List },
   { key: "market", label: "Market", icon: ShoppingBag },
   { key: "profile", label: "Profile", icon: User },
 ];

@@ -8,6 +8,7 @@ import ReportScreen from "./screens/ReportScreen";
 import PlacesScreen from "./screens/PlacesScreen";
 import MarketScreen from "./screens/MarketScreen";
 import ProfileScreen from "./screens/ProfileScreen";
+import MyListingsScreen from "./screens/MyListingsScreen";
 import { useAuth } from "./auth/AuthContext";
 
 export default function App() {
@@ -38,7 +39,8 @@ export default function App() {
 
   function handleTab(t) {
     setTab(t);
-    if (t === "home" || t === "scan") setScreen("home");
+    if (t === "home") setScreen("home");
+    if (t === "listings") setScreen("listings");
     if (t === "market") setScreen("market");
     if (t === "profile") setScreen("profile");
   }
@@ -56,11 +58,14 @@ export default function App() {
     page = <PlacesScreen goBack={() => setScreen("report")} result={result} />;
   } else if (tab === "market") {
     page = <MarketScreen />;
+  } else if (tab === "listings") {
+    page = <MyListingsScreen user={user} />;
   } else if (tab === "profile") {
     page = <ProfileScreen user={user} onLogout={logout} />;
   } else {
     page = (
       <HomeScreen
+        user={user}
         goReport={() => setScreen("report")}
         setResult={setResult}
       />
