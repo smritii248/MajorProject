@@ -12,7 +12,12 @@ model = timm.create_model("tf_efficientnetv2_m", pretrained=False)
 in_features = model.classifier.in_features
 model.classifier = nn.Linear(in_features, 2)
 
-model.load_state_dict(torch.load("models/best_orientation_model.pt", map_location=device))
+
+
+import os
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+model.load_state_dict(torch.load(os.path.join(BASE_DIR, "models", "best_orientation_model.pt"), map_location=device))
+
 model.to(device)
 model.eval()
 

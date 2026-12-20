@@ -34,7 +34,7 @@ class TwoBranchModel(nn.Module):
 model = TwoBranchModel(num_classes=4)
 import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-model.load_state_dict(torch.load(os.path.join(BASE_DIR, "..", "models", "best_model.pt"), map_location=device))
+model.load_state_dict(torch.load(os.path.join(BASE_DIR, "models", "best_model.pt"), map_location=device))
 model.to(device)
 model.eval()
 

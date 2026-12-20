@@ -36,8 +36,10 @@ class StainModel(nn.Module):
         x = torch.flatten(x, 1)
         m = self.mask_branch(mask_feats)
         return self.classifier(torch.cat([x, m], dim=1))
+import os
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+checkpoint = torch.load(os.path.join(BASE_DIR, "models", "stain_model_v3_best.pt"), map_location=device)
 
-checkpoint = torch.load("models/stain_model_v3_best.pt", map_location=device)
 CLASS_NAMES = checkpoint["class_names"]
 
 model = StainModel(num_classes=len(CLASS_NAMES))

@@ -4,6 +4,8 @@ import shutil
 import os
 import uuid
 
+from dotenv import load_dotenv
+load_dotenv()
 from inference.classify import predict as predict_usage
 from inference.classify_type import predict as predict_type
 from inference.color_extract import get_dominant_color
@@ -11,6 +13,21 @@ from inference.classify_stain import predict_stain
 from authentication.router import router as auth_router
 
 app = FastAPI()
+
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
+from market import market, me_router, upload_router
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+app.include_router(market)
+app.include_router(me_router)
+app.include_router(upload_router)
 
 app.include_router(auth_router)
 

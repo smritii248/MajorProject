@@ -29,3 +29,14 @@ uploads/
 .DS_Store
 Thumbs.db__pycache__/
 *.pyc
+
+__pycache__/
+*.pyc
+app.db
+.env
+uploads/
+node_modules/
+
+app.db
+*.pt
+*.pth
