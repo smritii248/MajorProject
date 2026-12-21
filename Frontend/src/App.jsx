@@ -17,6 +17,7 @@ export default function App() {
   const [tab, setTab] = useState("home");
   const [screen, setScreen] = useState("home");
   const [result, setResult] = useState(null);
+  const [reportReturnScreen, setReportReturnScreen] = useState("home");
   const [chosenAction, setChosenAction] = useState(null);
 
   if (loading) {
@@ -51,7 +52,7 @@ export default function App() {
     page = (
       <ReportScreen
         result={result}
-        goBack={() => setScreen("home")}
+        goBack={() => setScreen(reportReturnScreen)}
         goPlaces={(action) => { setChosenAction(action); setScreen("places"); }}
       />
     );
@@ -60,14 +61,26 @@ export default function App() {
   } else if (tab === "market") {
     page = <MarketScreen />;
   } else if (tab === "listings") {
-    page = <MyListingsScreen user={user} />;
+    page = (
+      <MyListingsScreen
+        user={user}
+        onViewReport={(report) => {
+          setResult(report);
+          setReportReturnScreen("listings");
+          setScreen("report");
+        }}
+      />
+    );
   } else if (tab === "profile") {
     page = <ProfileScreen user={user} onLogout={logout} />;
   } else {
     page = (
       <HomeScreen
         user={user}
-        goReport={() => setScreen("report")}
+        goReport={() => {
+          setReportReturnScreen("home");
+          setScreen("report");
+        }}
         setResult={setResult}
       />
     );

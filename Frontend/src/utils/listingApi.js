@@ -43,6 +43,10 @@ export async function fetchListings(user) {
   return request("/my-listings", await sessionContext(user));
 }
 
+export async function fetchListingReport(user, id) {
+  return request(`/listings/${id}/report`, await sessionContext(user));
+}
+
 export async function fetchImpact(user) {
   return request("/my-impact", await sessionContext(user));
 }
