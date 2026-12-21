@@ -16,6 +16,7 @@ router = APIRouter()
 
 def listing_response(item: Listing) -> dict:
     encoded = base64.b64encode(item.image_data).decode("ascii")
+    classification = item.classification or {}
     return {
         "id": item.id,
         "name": item.name,
@@ -23,13 +24,13 @@ def listing_response(item: Listing) -> dict:
         "listing_type": item.listing_type,
         "status": item.status,
         "image_url": f"data:{item.image_media_type};base64,{encoded}",
-        "environmental_impact": item.classification.get("environmental_impact"),
+        "environmental_impact": classification.get("environmental_impact"),
         "created_at": item.created_at,
     }
 
 
 def impact_totals(items: list[Listing]) -> dict:
-    impacts = [item.classification.get("environmental_impact") or {} for item in items]
+    impacts = [(item.classification or {}).get("environmental_impact") or {} for item in items]
     return {
         "potential_co2_kg": round(sum(i.get("co2_saved_kg") or 0 for i in impacts), 3),
         "potential_water_l": round(sum(i.get("water_saved_l") or 0 for i in impacts), 1),
@@ -51,6 +52,25 @@ def my_listings(current_user: User = Depends(get_current_user), db: Session = De
 @router.get("/demo/my-listings")
 def demo_listings(session_id: UUID, db: Session = Depends(get_demo_db)):
     return listings_for_query(db.query(Listing).filter(Listing.demo_session_id == str(session_id)))
+
+
+def saved_report_response(item):
+    if item is None:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    listing = listing_response(item)
+    return {"id": item.id, "image_url": listing["image_url"], "report": item.classification or None}
+
+
+@router.get("/listings/{listing_id}/report")
+def listing_report(listing_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    item = db.query(Listing).filter(Listing.id == listing_id, Listing.user_id == current_user.id).first()
+    return saved_report_response(item)
+
+
+@router.get("/demo/listings/{listing_id}/report")
+def demo_listing_report(listing_id: int, session_id: UUID, db: Session = Depends(get_demo_db)):
+    item = db.query(Listing).filter(Listing.id == listing_id, Listing.demo_session_id == str(session_id)).first()
+    return saved_report_response(item)
 
 
 @router.get("/my-impact")
