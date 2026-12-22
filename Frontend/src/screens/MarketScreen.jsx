@@ -3,9 +3,7 @@ import { Search, Plus } from "lucide-react";
 import Pill from "../components/Pill";
 
 const ITEMS = [
-  { name: "Cotton Kurta", tag: "Reusable", price: "Rs. 350", color: "green", icon: "👘" },
-  { name: "Denim Trousers", tag: "Repairable", price: "Rs. 180", color: "orange", icon: "👖" },
-  { name: "Woollen Shawl", tag: "Reusable", price: "Free · Donate", color: "green", icon: "🧣" },
+  
 ];
 
 export default function MarketScreen() {
@@ -27,7 +25,7 @@ export default function MarketScreen() {
 
       {/* Filters */}
       <div className="flex gap-2 mb-4 overflow-x-auto">
-        {["All", "Shirts", "Jackets", "Trousers"].map((f) => (
+        {["All", "Your Items","Explore Ecothread-Marketplace"].map((f) => (
           <Pill key={f} label={f} active={filter === f} onClick={() => setFilter(f)} />
         ))}
       </div>
