@@ -20,11 +20,13 @@ from demo_database import get_demo_db
 from environmental_impact import calculate_impact
 from listing_models import Listing
 from listings import router as listings_router
+from places import router as places_router
 
 app = FastAPI()
 
 app.include_router(auth_router)
 app.include_router(listings_router)
+app.include_router(places_router)
 
 app.add_middleware(
     CORSMiddleware,
