@@ -28,6 +28,19 @@ project root, run `./Start-EcoThread.ps1` to start the backend and Vite together
 The development frontend uses Vite's `/api` proxy. Restart Vite after changing
 its configuration. Backend startup logs are written under `backend`.
 
+Marketplace publication adds a row in `marketplace_details` for an existing
+listing. The original image and report remain in `listings`. Publishing from
+My Listings reuses the saved image and report. A new image is classified once
+through the existing upload flow. Only active, published Sell listings appear
+in Explore Marketplace. Seller location and phone are stored in
+`seller_profiles` and displayed on listing details. The form currently uses
+NPR for prices. Apply `alembic upgrade head` before using the updated API with
+PostgreSQL. The local demo database creates the new tables on startup.
+
+Run `python -B -m unittest test_marketplace_flow -v` from `backend` to check
+publication, saved-report reuse, seller details and sold-listing visibility
+against an isolated database. This test stubs classification.
+
 Run `python -B -m unittest test_listing_flow -v` from `backend` to exercise
 zero, one, multiple and repeated uploads with the real classifier and an
 isolated in-memory database. The test requires the existing model weights.

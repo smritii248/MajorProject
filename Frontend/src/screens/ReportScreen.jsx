@@ -77,7 +77,7 @@ const OUTCOME_CONFIG = {
   },
 };
 
-export default function ReportScreen({ goBack, goPlaces, result }) {
+export default function ReportScreen({ goBack, goPlaces, result, image }) {
   if (!result) {
     return <div className="p-5">No result yet.</div>;
   }
@@ -100,6 +100,8 @@ export default function ReportScreen({ goBack, goPlaces, result }) {
         <span className="font-extrabold text-sm">Garment report</span>
         <Share2 size={18} className="text-gray-400" />
       </div>
+
+      {image && <img src={image} alt="Original uploaded garment" className="w-full h-40 object-contain rounded-2xl bg-green-50 mb-4" />}
 
       <div className={`rounded-2xl ${config.bannerColor} px-4 py-3 flex items-center justify-between mb-4`}>
         <div>

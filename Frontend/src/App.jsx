@@ -17,8 +17,11 @@ export default function App() {
   const [tab, setTab] = useState("home");
   const [screen, setScreen] = useState("home");
   const [result, setResult] = useState(null);
+  const [reportImage, setReportImage] = useState(null);
   const [reportReturnScreen, setReportReturnScreen] = useState("home");
   const [chosenAction, setChosenAction] = useState(null);
+  const [marketDraft, setMarketDraft] = useState(null);
+  const [marketInitialView, setMarketInitialView] = useState(null);
 
   if (loading) {
     return <div className="min-h-screen bg-gray-200" />;
@@ -41,10 +44,20 @@ export default function App() {
 
   function handleTab(t) {
     setTab(t);
+    setMarketDraft(null);
+    setMarketInitialView(null);
     if (t === "home") setScreen("home");
     if (t === "listings") setScreen("listings");
     if (t === "market") setScreen("market");
     if (t === "profile") setScreen("profile");
+  }
+
+  function openReport(report, image, returnScreen, marketView = null) {
+    setResult(report);
+    setReportImage(image || null);
+    setReportReturnScreen(returnScreen);
+    setMarketInitialView(marketView);
+    setScreen("report");
   }
 
   let page;
@@ -52,6 +65,7 @@ export default function App() {
     page = (
       <ReportScreen
         result={result}
+        image={reportImage}
         goBack={() => setScreen(reportReturnScreen)}
         goPlaces={(action) => { setChosenAction(action); setScreen("places"); }}
       />
@@ -59,15 +73,21 @@ export default function App() {
   } else if (screen === "places") {
     page = <PlacesScreen goBack={() => setScreen("report")} result={result} chosenAction={chosenAction} />;
   } else if (tab === "market") {
-    page = <MarketScreen />;
+    page = <MarketScreen user={user} draft={marketDraft} initialView={marketInitialView}
+      onViewReport={(report, image, view) => {
+        setMarketDraft(null);
+        openReport(report, image, "market", view);
+      }} />;
   } else if (tab === "listings") {
     page = (
       <MyListingsScreen
         user={user}
-        onViewReport={(report) => {
-          setResult(report);
-          setReportReturnScreen("listings");
-          setScreen("report");
+        onViewReport={(report, image) => openReport(report, image, "listings")}
+        onPublish={(item) => {
+          setMarketDraft(item);
+          setMarketInitialView({ view: "items" });
+          setTab("market");
+          setScreen("market");
         }}
       />
     );
@@ -79,6 +99,7 @@ export default function App() {
         user={user}
         goReport={() => {
           setReportReturnScreen("home");
+          setReportImage(null);
           setScreen("report");
         }}
         setResult={setResult}
@@ -86,7 +107,7 @@ export default function App() {
     );
   }
 
-  const navActive = screen === "places" || screen === "report" ? "home" : tab;
+  const navActive = tab;
 
   return (
     <div className="w-full min-h-screen flex items-center justify-center bg-gray-200 py-8">

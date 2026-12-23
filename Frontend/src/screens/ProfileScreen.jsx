@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { User, Mail, LogOut, Leaf, Droplets, Recycle } from "lucide-react";
-import { fetchImpact } from "../utils/listingApi";
+import { fetchImpact, fetchSellerProfile, saveSellerProfile } from "../utils/listingApi";
 
 export default function ProfileScreen({ user, onLogout }) {
   const [stats, setStats] = useState(null);
   const [impactError, setImpactError] = useState("");
+  const [contact, setContact] = useState({ location: "", phone: "" });
+  const [contactStatus, setContactStatus] = useState("");
+  const [contactError, setContactError] = useState("");
+  const [savingContact, setSavingContact] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -19,6 +23,30 @@ export default function ProfileScreen({ user, onLogout }) {
       .catch((error) => { if (!cancelled) setImpactError(error.message); });
     return () => { cancelled = true; };
   }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchSellerProfile(user).then((data) => {
+      if (!cancelled) setContact({ location: data.location || "", phone: data.phone || "" });
+    }).catch((error) => { if (!cancelled) setContactError(error.message); });
+    return () => { cancelled = true; };
+  }, [user]);
+
+  async function saveContact(event) {
+    event.preventDefault();
+    setSavingContact(true);
+    setContactError("");
+    setContactStatus("");
+    try {
+      await saveSellerProfile(user, contact);
+      setContactStatus("Seller details saved.");
+    } catch (error) {
+      setContactError(error.message);
+    } finally {
+      setSavingContact(false);
+    }
+  }
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5">
@@ -47,6 +75,26 @@ export default function ProfileScreen({ user, onLogout }) {
         <Row label="Name" value={user?.name} />
         <Row label="Email" value={user?.email} />
       </div>
+
+      <form onSubmit={saveContact} className="rounded-2xl border border-gray-200 px-4 py-3 mb-6 space-y-3">
+        <div className="font-extrabold text-sm">Seller details</div>
+        <p className="text-xs text-gray-500">These details appear on your published listings.</p>
+        <label className="block text-xs font-bold text-gray-600">Location
+          <input value={contact.location} maxLength={160} onChange={(event) => {
+            setContact({ ...contact, location: event.target.value }); setContactStatus("");
+          }} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal" placeholder="City or area" />
+        </label>
+        <label className="block text-xs font-bold text-gray-600">Phone number
+          <input type="tel" value={contact.phone} maxLength={40} onChange={(event) => {
+            setContact({ ...contact, phone: event.target.value }); setContactStatus("");
+          }} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal" />
+        </label>
+        {contactError && <p role="alert" className="text-xs text-red-600">{contactError}</p>}
+        {contactStatus && <p role="status" className="text-xs text-green-700">{contactStatus}</p>}
+        <button type="submit" disabled={savingContact} className="rounded-xl bg-green-600 text-white px-4 py-2 text-sm font-bold disabled:opacity-50">
+          {savingContact ? "Saving..." : "Save seller details"}
+        </button>
+      </form>
 
       <button
         onClick={onLogout}

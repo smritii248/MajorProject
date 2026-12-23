@@ -3,13 +3,13 @@ import { fetchListingReport, fetchListings, markListingSold } from "../utils/lis
 
 const FILTERS = ["Sell", "Donate", "Recycle"];
 
-export default function MyListingsScreen({ user, onViewReport }) {
+export default function MyListingsScreen({ user, onViewReport, sellOnly = false, onPublish, onListingChanged }) {
   const [listings, setListings] = useState([]);
   const [loadingListings, setLoadingListings] = useState(true);
   const [listingError, setListingError] = useState("");
   const [loadingReportId, setLoadingReportId] = useState(null);
   const [reportError, setReportError] = useState("");
-  const [filter, setFilter] = useState(null);
+  const [filter, setFilter] = useState(sellOnly ? "Sell" : null);
   const visibleListings = filter
     ? listings.filter((item) => item.listing_type?.toLowerCase() === filter.toLowerCase())
     : listings;
@@ -36,6 +36,7 @@ export default function MyListingsScreen({ user, onViewReport }) {
       setListings((prev) =>
         prev.map((l) => (l.id === listingId ? { ...l, status: "sold" } : l))
       );
+      onListingChanged?.();
     } catch (err) {
       setListingError(err.message);
     }
@@ -47,7 +48,7 @@ export default function MyListingsScreen({ user, onViewReport }) {
     try {
       const data = await fetchListingReport(user, listingId);
       if (!data.report) throw new Error("No garment report is available for this listing.");
-      onViewReport(data.report);
+      onViewReport(data.report, data.image_url);
     } catch (error) {
       setReportError(error.message);
     } finally {
@@ -57,8 +58,8 @@ export default function MyListingsScreen({ user, onViewReport }) {
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5 pt-6">
-      <div className="text-xs font-extrabold text-gray-500 mb-2">MY LISTINGS</div>
-      <div className="flex gap-2 mb-4" aria-label="Filter listings">
+      <div className="text-xs font-extrabold text-gray-500 mb-2">{sellOnly ? "MY ITEMS" : "MY LISTINGS"}</div>
+      {!sellOnly && <div className="flex gap-2 mb-4" aria-label="Filter listings">
         {FILTERS.map((type) => (
           <button
             key={type}
@@ -72,7 +73,7 @@ export default function MyListingsScreen({ user, onViewReport }) {
             {type}
           </button>
         ))}
-      </div>
+      </div>}
       {listingError && <p className="text-xs text-red-600 mb-2">{listingError}</p>}
       {reportError && <p className="text-xs text-red-600 mb-2">{reportError}</p>}
       {loadingListings ? (
@@ -90,6 +91,7 @@ export default function MyListingsScreen({ user, onViewReport }) {
               loadingReport={loadingReportId === item.id}
               onViewReport={() => handleViewReport(item.id)}
               onMarkSold={() => handleMarkSold(item.id)}
+              onPublish={onPublish ? () => onPublish(item) : null}
             />
           ))}
         </div>
@@ -98,7 +100,7 @@ export default function MyListingsScreen({ user, onViewReport }) {
   );
 }
 
-function ListingRow({ item, loadingReport, onViewReport, onMarkSold }) {
+function ListingRow({ item, loadingReport, onViewReport, onMarkSold, onPublish }) {
   const impact = item.environmental_impact;
   const metric = (value, unit) => typeof value === "number" ? `${value}${unit}` : "—";
   return (
@@ -127,12 +129,16 @@ function ListingRow({ item, loadingReport, onViewReport, onMarkSold }) {
         </div>
       </button>
       {item.status === "active" && item.listing_type === "Sell" && (
-        <button
-          onClick={onMarkSold}
-          className="mt-2 text-[10px] font-bold text-green-600 border border-green-200 rounded-full px-2.5 py-1"
-        >
-          Mark as sold
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={onMarkSold}
+            className="mt-2 text-[10px] font-bold text-green-600 border border-green-200 rounded-full px-2.5 py-1">
+            Mark as sold
+          </button>
+          {onPublish && <button onClick={onPublish}
+            className="mt-2 text-[10px] font-bold text-green-600 border border-green-200 rounded-full px-2.5 py-1">
+            {item.marketplace ? "Edit marketplace listing" : "Publish to marketplace"}
+          </button>}
+        </div>
       )}
     </div>
   );
