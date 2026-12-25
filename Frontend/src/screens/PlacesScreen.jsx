@@ -379,7 +379,7 @@ export default function PlacesScreen({ goBack, chosenAction }) {
             <ArrowLeft size={20} />
           </button>
         )}
-        <h1 className="text-lg font-bold text-gray-900 flex-1 text-center -ml-6">Nearby places</h1>
+        <h1 className="min-w-0 flex-1 text-lg font-bold text-gray-900">Nearby places</h1>
       </div>
 
       <div className="flex gap-2 px-4 pb-3 overflow-x-auto">
@@ -479,7 +479,7 @@ export default function PlacesScreen({ goBack, chosenAction }) {
         <p className="mt-1 text-[10px] text-gray-500">Location search © OpenStreetMap contributors</p>
       </div>
 
-      <div className="relative z-0 h-56 shrink-0 rounded-2xl overflow-hidden mx-4 mb-3 border border-gray-100">
+      <div className="relative z-0 h-[min(35dvh,18rem)] min-h-48 shrink-0 rounded-2xl overflow-hidden mx-4 mb-3 border border-gray-100 lg:h-[34vh] lg:max-h-[440px]">
           <MapContainer
             center={[0, 0]}
             zoom={2}

@@ -54,7 +54,7 @@ export default function HomeScreen({ user, goReport, setResult }) {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5">
+    <div className="mx-auto flex-1 min-h-0 w-full max-w-7xl overflow-y-auto bg-[#FAF9F4] px-5 sm:px-8 xl:px-12">
       {showCamera && (
         <CameraCapture onComplete={sendToBackend} onCancel={() => setShowCamera(false)} />
       )}
@@ -69,7 +69,7 @@ export default function HomeScreen({ user, goReport, setResult }) {
       />
 
       <div className="flex items-center justify-between pt-2 pb-4">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 lg:hidden">
           <Leaf size={18} className="text-green-600" />
           <span className="font-extrabold text-base">EcoThread</span>
         </div>

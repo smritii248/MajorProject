@@ -57,7 +57,7 @@ export default function MyListingsScreen({ user, onViewReport, sellOnly = false,
   }
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5 pt-6">
+    <div className="mx-auto flex-1 min-h-0 w-full max-w-6xl overflow-y-auto bg-[#FAF9F4] px-5 pt-6 sm:px-8 xl:px-12">
       <div className="text-xs font-extrabold text-gray-500 mb-2">{sellOnly ? "MY ITEMS" : "MY LISTINGS"}</div>
       {!sellOnly && <div className="flex gap-2 mb-4" aria-label="Filter listings">
         {FILTERS.map((type) => (
@@ -83,7 +83,7 @@ export default function MyListingsScreen({ user, onViewReport, sellOnly = false,
       ) : visibleListings.length === 0 ? (
         <div className="text-xs text-gray-400 mb-6">No {filter?.toLowerCase()} listings yet.</div>
       ) : (
-        <div className="mb-6">
+        <div className="mb-6 grid grid-cols-1 gap-2 md:grid-cols-2">
           {visibleListings.map((item) => (
             <ListingRow
               key={item.id}
@@ -104,7 +104,7 @@ function ListingRow({ item, loadingReport, onViewReport, onMarkSold, onPublish }
   const impact = item.environmental_impact;
   const metric = (value, unit) => typeof value === "number" ? `${value}${unit}` : "—";
   return (
-    <div className="rounded-2xl border border-gray-200 px-3 py-2.5 mb-2">
+    <div className="min-w-0 rounded-2xl border border-gray-200 px-3 py-2.5">
       <button
         type="button"
         onClick={onViewReport}
@@ -114,9 +114,9 @@ function ListingRow({ item, loadingReport, onViewReport, onMarkSold, onPublish }
       >
         <div className="flex items-center gap-2.5">
           <img src={item.image_url} alt="" className="w-14 h-14 rounded-xl object-cover shrink-0" />
-          <div>
-            <div className="text-sm font-bold">{item.name}</div>
-            <div className="text-[10px] text-gray-500">
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-bold">{item.name}</div>
+            <div className="break-words text-[10px] text-gray-500">
               {item.garment_type.replaceAll("_", " ")} · {item.listing_type} · {item.status}
             </div>
           </div>

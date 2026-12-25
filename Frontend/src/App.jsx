@@ -1,5 +1,4 @@
 import { useState } from "react";
-import StatusBar from "./components/StatusBar";
 import BottomNav from "./components/BottomNav";
 import LoginScreen from "./screens/LoginScreen";
 import SignupScreen from "./screens/SignupScreen";
@@ -24,20 +23,19 @@ export default function App() {
   const [marketInitialView, setMarketInitialView] = useState(null);
 
   if (loading) {
-    return <div className="min-h-screen bg-gray-200" />;
+    return <div className="min-h-dvh bg-[#FAF9F4]" />;
   }
 
   if (!user) {
     return (
-      <div className="w-full min-h-screen flex items-center justify-center bg-gray-200 py-8">
-        <div className="w-[375px] h-[760px] rounded-[40px] overflow-hidden flex flex-col shadow-2xl bg-[#FAF9F4]">
-          <StatusBar />
+      <div className="min-h-dvh w-full bg-[#FAF9F4] md:flex md:items-center md:justify-center md:bg-gray-100 md:p-8">
+        <main className="flex min-h-dvh w-full flex-col overflow-hidden bg-[#FAF9F4] md:min-h-[min(88dvh,52rem)] md:max-w-lg md:rounded-3xl md:border md:border-gray-200 md:shadow-xl">
           {authScreen === "login" ? (
             <LoginScreen onLogin={login} goSignup={() => setAuthScreen("signup")} />
           ) : (
             <SignupScreen onSignup={signUp} goLogin={() => setAuthScreen("login")} />
           )}
-        </div>
+        </main>
       </div>
     );
   }
@@ -110,12 +108,13 @@ export default function App() {
   const navActive = tab;
 
   return (
-    <div className="w-full min-h-screen flex items-center justify-center bg-gray-200 py-8">
-      <div className="w-[375px] h-[760px] rounded-[40px] overflow-hidden flex flex-col shadow-2xl bg-[#FAF9F4]">
-        <StatusBar />
-        {page}
-        <BottomNav active={navActive} onChange={handleTab} />
-      </div>
+    <div className="flex h-dvh min-h-0 w-full flex-col overflow-hidden bg-[#FAF9F4] lg:flex-row">
+      <BottomNav active={navActive} onChange={handleTab} />
+      <main className="order-1 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:order-2">
+        <div className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col bg-[#FAF9F4]">
+          {page}
+        </div>
+      </main>
     </div>
   );
 }

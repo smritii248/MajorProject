@@ -49,7 +49,7 @@ export default function ProfileScreen({ user, onLogout }) {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5">
+    <div className="mx-auto flex-1 min-h-0 w-full max-w-6xl overflow-y-auto bg-[#FAF9F4] px-5 sm:px-8 xl:px-12">
       <div className="flex flex-col items-center pt-6 pb-5">
         <div className="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center mb-3">
           <User size={26} className="text-green-600" />

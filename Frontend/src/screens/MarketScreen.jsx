@@ -69,7 +69,7 @@ export default function MarketScreen({ user, draft, initialView, onViewReport })
   const selected = listings.find((item) => item.id === selectedId);
   if (view === "detail") {
     return (
-      <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5 pt-3">
+      <div className="mx-auto flex-1 min-h-0 w-full max-w-6xl overflow-y-auto bg-[#FAF9F4] px-5 pt-3 sm:px-8 xl:px-12">
         <div className="flex items-center gap-3 mb-4">
           <button onClick={() => setView("explore")} aria-label="Back to marketplace"><ArrowLeft size={20} /></button>
           <h1 className="font-extrabold text-lg">Listing details</h1>
@@ -86,7 +86,7 @@ export default function MarketScreen({ user, draft, initialView, onViewReport })
     .some((value) => value?.toLowerCase().includes(query)));
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5">
+    <div className="mx-auto flex-1 min-h-0 w-full max-w-[1600px] overflow-y-auto bg-[#FAF9F4] px-5 sm:px-8 xl:px-12">
       <div className="flex items-center justify-between pt-2 pb-3">
         <h1 className="font-extrabold text-lg">Marketplace</h1>
         <button onClick={() => setRevision((value) => value + 1)} className="text-xs font-bold text-green-700">Refresh</button>
@@ -116,13 +116,13 @@ export default function MarketScreen({ user, draft, initialView, onViewReport })
           <button onClick={() => setView("items")} className="text-xs font-bold text-green-700 mt-3">Open My Items</button>
         </div>
       ))}
-      <div className="flex flex-col gap-3 pb-5">
+      <div className="grid grid-cols-1 gap-3 pb-5 sm:grid-cols-2 2xl:grid-cols-3">
         {visible.map((item) => (
           <article key={item.id} className="rounded-2xl border border-gray-200 overflow-hidden bg-white">
             <button onClick={() => { setSelectedId(item.id); setView("detail"); }} className="block w-full text-left">
               <img src={item.image_url} alt={item.name} className="w-full h-36 object-cover" />
               <div className="px-3.5 py-3">
-                <div className="flex justify-between gap-2 text-sm font-extrabold"><span>{item.name}</span><span className="text-green-700">NPR {item.price}</span></div>
+                <div className="flex min-w-0 justify-between gap-2 text-sm font-extrabold"><span className="min-w-0 truncate">{item.name}</span><span className="shrink-0 text-green-700">NPR {item.price}</span></div>
                 <p className="text-xs text-gray-500 mt-1">{item.category} · {item.size} · {item.condition}</p>
                 <p className="text-xs text-gray-500 mt-1">Seller · {item.seller.display_name || "EcoThread seller"}</p>
               </div>
@@ -139,8 +139,8 @@ function ListingDetails({ item }) {
     <div className="pb-6">
       <img src={item.image_url} alt={item.name} className="w-full h-48 object-contain rounded-2xl bg-green-50 mb-3" />
       <div className="flex justify-between gap-2 items-start mb-2">
-        <h2 className="text-lg font-extrabold">{item.name}</h2>
-        <span className="font-extrabold text-green-700">NPR {item.price}</span>
+        <h2 className="min-w-0 flex-1 break-words text-lg font-extrabold">{item.name}</h2>
+        <span className="shrink-0 font-extrabold text-green-700">NPR {item.price}</span>
       </div>
       <p className="text-sm text-gray-600 mb-3">{item.category} · {item.size} · {item.condition}</p>
       <p className="text-sm whitespace-pre-wrap mb-4">{item.description}</p>

@@ -92,7 +92,7 @@ export default function ReportScreen({ goBack, goPlaces, result, image }) {
     typeof value === "number" && Number.isFinite(value) ? `${value}${unit}` : "—";
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FAF9F4] px-5">
+    <div className="mx-auto flex-1 min-h-0 w-full max-w-5xl overflow-y-auto bg-[#FAF9F4] px-5 sm:px-8 xl:px-12">
       <div className="flex items-center justify-between pt-2 pb-3">
         <button onClick={goBack}>
           <ArrowLeft size={20} />
