@@ -3,13 +3,14 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy.orm import load_only
+from sqlalchemy.orm import joinedload, load_only
 
 from authentication.auth import get_current_user
 from authentication.database import get_db
 from authentication.models import User
 from demo_database import get_demo_db
 from listing_models import Listing
+from marketplace_models import MarketplaceDetails
 
 router = APIRouter()
 
@@ -17,6 +18,7 @@ router = APIRouter()
 def listing_response(item: Listing) -> dict:
     encoded = base64.b64encode(item.image_data).decode("ascii")
     classification = item.classification or {}
+    details = item.marketplace_details
     return {
         "id": item.id,
         "name": item.name,
@@ -25,6 +27,8 @@ def listing_response(item: Listing) -> dict:
         "status": item.status,
         "image_url": f"data:{item.image_media_type};base64,{encoded}",
         "environmental_impact": classification.get("environmental_impact"),
+        "marketplace": ({"category": details.category, "size": details.size, "condition": details.condition,
+                         "description": details.description, "price": str(details.price)} if details else None),
         "created_at": item.created_at,
     }
 
@@ -40,7 +44,7 @@ def impact_totals(items: list[Listing]) -> dict:
 
 
 def listings_for_query(query):
-    items = query.order_by(Listing.id.desc()).all()
+    items = query.options(joinedload(Listing.marketplace_details)).order_by(Listing.id.desc()).all()
     return {"listings": [listing_response(item) for item in items], "impact_totals": impact_totals(items)}
 
 

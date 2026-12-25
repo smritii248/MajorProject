@@ -35,12 +35,19 @@ async function request(path, context, options = {}) {
     headers: { ...context.headers, ...options.headers },
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Could not load or save listings.");
+  if (!response.ok) {
+    const detail = Array.isArray(data.detail) ? data.detail.map((item) => item.msg).join(", ") : data.detail;
+    throw new Error(typeof detail === "string" ? detail : "Could not load or save listings.");
+  }
   return data;
 }
 
 export async function fetchListings(user) {
   return request("/my-listings", await sessionContext(user));
+}
+
+export async function fetchListingReport(user, id) {
+  return request(`/listings/${id}/report`, await sessionContext(user));
 }
 
 export async function fetchImpact(user) {
@@ -61,4 +68,42 @@ export async function uploadListing(user, front, back, name, listingType) {
 
 export async function markListingSold(user, id) {
   return request(`/listings/${id}/mark-sold`, await sessionContext(user), { method: "PATCH" });
+}
+
+export async function fetchMarketplace(user) {
+  const context = await sessionContext(user);
+  return request("/marketplace", { ...context, sessionId: undefined });
+}
+
+export async function fetchSellerProfile(user) {
+  return request("/marketplace/profile", await sessionContext(user));
+}
+
+export async function saveSellerProfile(user, contact) {
+  return request("/marketplace/profile", await sessionContext(user), {
+    method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...contact, display_name: user?.name || "" }),
+  });
+}
+
+export async function publishMarketplaceListing(user, details, image, savedImageUrl) {
+  const context = await sessionContext(user);
+  if (!image && savedImageUrl) {
+    const response = await fetch(savedImageUrl);
+    if (!response.ok) throw new Error("Could not read the saved garment image.");
+    const blob = await response.blob();
+    image = new File([blob], "saved-garment", { type: blob.type });
+  }
+  if (!image) throw new Error("Choose a garment image first.");
+  const form = new FormData();
+  form.append("front", image);
+  form.append("back", image);
+  for (const key of ["name", "category", "size", "condition", "description", "price"]) {
+    form.append(key, details[key]);
+  }
+  if (context.sessionId) {
+    form.append("session_id", context.sessionId);
+    form.append("seller_name", user?.name || "EcoThread seller");
+  }
+  return request("/marketplace/publish", { ...context, sessionId: undefined }, { method: "POST", body: form });
 }
